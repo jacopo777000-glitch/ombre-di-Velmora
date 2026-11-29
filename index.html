@@ -1774,7 +1774,7 @@ const armorPartPolygons={
  }
 };
 function fitLayerToPainterlyModel(u,layer){
-  if(!layer||!u||!/^assets\\/characters\\//.test(String(u.portrait||"")))return layer;
+  if(!layer||!u||String(u.portrait||"").indexOf("assets/characters/")!==0)return layer;
   // I nuovi modelli sono 256x512; la scena storica è 912x1168.
   // object-fit:contain mantiene l'altezza e restringe il corpo al centro.
   const scale=(256/512)/(912/1168),offset=(1-scale)/2;
