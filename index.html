@@ -1773,7 +1773,14 @@ const armorPartPolygons={
   boots:[[[280,930],[500,940],[560,1135],[270,1135]],[[590,940],[820,930],[835,1135],[570,1135]]]
  }
 };
-function equipmentLayerData(u,slot){
+function fitLayerToPainterlyModel(u,layer){
+  if(!layer||!u||!/^assets\\/characters\\//.test(String(u.portrait||"")))return layer;
+  // I nuovi modelli sono 256x512; la scena storica è 912x1168.
+  // object-fit:contain mantiene l'altezza e restringe il corpo al centro.
+  const scale=(256/512)/(912/1168),offset=(1-scale)/2;
+  return {...layer,x:offset+layer.x*scale,w:layer.w*scale};
+ }
+ function equipmentLayerData(u,slot){
  if(slot==="head"&&!supportsHumanoidHairAndHeadgear(u))return null;
  const eq=u&&u.equipment||{};
  const maps={
@@ -1811,7 +1818,7 @@ function equipmentLayerData(u,slot){
     const sourcePolygon=silhouettes[index];
     const points=Array.isArray(sourcePolygon)&&sourcePolygon.length>=3?sourcePolygon.map(([px,py])=>[((Number(px)-Number(part.x))/Number(part.width))*100,((Number(py)-Number(part.y))/Number(part.height))*100]):null;
     const clip=points?'polygon('+points.map(point=>point[0].toFixed(2)+'% '+point[1].toFixed(2)+'%').join(',')+')':null;
-    return {src:part.file,x:(left+partX)/912,y:(top+partY)/1168,w:partW/912,h:partH/1168,modular:true,points,clip};
+    return fitLayerToPainterlyModel(u,{src:part.file,x:(left+partX)/912,y:(top+partY)/1168,w:partW/912,h:partH/1168,modular:true,points,clip});
    }).filter(Boolean);
   }
   return null;
@@ -1823,7 +1830,7 @@ function equipmentLayerData(u,slot){
  if(!headStyle)return null;
  const raceScale={human:1,elf:1.12,orc:1.06}[race]||1,genderScale=gender==="F"?.97:1,w=headStyle.w*raceScale*genderScale,h=w*(Number(d.height)/Number(d.width));
  const center={human:456,elf:456,orc:456}[race]||456;
- return {src:d.file,x:(center-w/2)/912,y:headStyle.top/1168,w:w/912,h:h/1168};
+ return fitLayerToPainterlyModel(u,{src:d.file,x:(center-w/2)/912,y:headStyle.top/1168,w:w/912,h:h/1168});
 }
 function equipmentLayerMarkup(u,slot,className){
  const raw=equipmentLayerData(u,slot);if(!raw)return "";
